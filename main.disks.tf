@@ -12,6 +12,9 @@ resource "azapi_resource" "this_data_disk" {
   type                = var.resource_types.compute_disks
   body                = local.data_disk_bodies[each.key]
   ignore_body_changes = length(var.ignore_body_changes.compute_disks) > 0 ? var.ignore_body_changes.compute_disks : null
+  # ARM can return resource IDs in a different case than they were sent (for example
+  # properties.encryption.diskEncryptionSetId), and the previous azurerm behavior ignored that.
+  ignore_casing = true
   replace_triggers_refs = [
     # The azurerm provider marks these attributes ForceNew, so editing one destroyed and recreated
     # the disk. Under AzAPI they are ordinary body members and would otherwise be planned as an
