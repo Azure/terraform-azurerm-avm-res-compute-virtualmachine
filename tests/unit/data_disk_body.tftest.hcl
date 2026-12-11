@@ -119,6 +119,10 @@ run "disk_defaults_are_mapped_to_arm_names" {
     condition     = azapi_resource.this_data_disk["disk1"].type == "Microsoft.Compute/disks@2024-03-02"
     error_message = "The disk must use the compute_disks resource type."
   }
+  assert {
+    condition     = can(azapi_resource.this_data_disk["disk1"].ignore_casing) && azapi_resource.this_data_disk["disk1"].ignore_casing
+    error_message = "The data disk must ignore ARM ID casing differences returned by Azure."
+  }
 }
 
 run "a_zonal_disk_requests_the_configured_zone" {
