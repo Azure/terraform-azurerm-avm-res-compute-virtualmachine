@@ -1408,7 +1408,7 @@ variable "resource_types" {
   type = object({
     maintenance_configuration_assignments = optional(string, "Microsoft.Maintenance/configurationAssignments@2023-04-01")
     compute_disks                         = optional(string, "Microsoft.Compute/disks@2024-03-02")
-    compute_virtual_machines              = optional(string, "Microsoft.Compute/virtualMachines@2024-11-01")
+    compute_virtual_machines              = optional(string, "Microsoft.Compute/virtualMachines@2025-04-01")
     authorization_locks                   = optional(string, "Microsoft.Authorization/locks@2020-05-01")
     authorization_role_assignments        = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
     insights_diagnostic_settings          = optional(string, "Microsoft.Insights/diagnosticSettings@2021-05-01-preview")
@@ -1926,15 +1926,11 @@ Object describing virtual machine additional capabilities using the following at
 - `hibernation_enabled = (Optional) Whether to enable the hiberation capability or not.
 - `enable_fips1403_encryption` = (Optional) Whether to enable FIPS 140-3 encryption for Linux VM extension protected settings. Defaults to `null`, which omits the setting. This does not configure FIPS mode inside the guest OS. The guest OS, Azure Linux Guest Agent, and extensions must meet the [FIPS 140-3 prerequisites](https://learn.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux-fips).
 
-When setting `enable_fips1403_encryption`, override `resource_types.compute_virtual_machines` to `Microsoft.Compute/virtualMachines@2025-04-01` as shown below. The default VM API version remains unchanged, and schema validation stays enabled.
+The default VM API version, `Microsoft.Compute/virtualMachines@2025-04-01`, supports `enable_fips1403_encryption` without a `resource_types` override. Schema validation stays enabled.
 
 Example Inputs:
 
 ```hcl
-resource_types = {
-  compute_virtual_machines = "Microsoft.Compute/virtualMachines@2025-04-01"
-}
-
 vm_additional_capabilities = {
   ultra_ssd_enabled          = true
   enable_fips1403_encryption = true

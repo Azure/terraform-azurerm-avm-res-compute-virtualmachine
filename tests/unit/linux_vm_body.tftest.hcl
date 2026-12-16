@@ -100,8 +100,23 @@ run "core_attributes_are_mapped_to_arm_names" {
     error_message = "zone must map to the ARM zones list."
   }
   assert {
-    condition     = azapi_resource.this_linux_virtual_machine[0].type == "Microsoft.Compute/virtualMachines@2024-11-01"
+    condition     = azapi_resource.this_linux_virtual_machine[0].type == "Microsoft.Compute/virtualMachines@2025-04-01"
     error_message = "The virtual machine must use the compute_virtual_machines resource type."
+  }
+}
+
+run "virtual_machine_api_version_can_be_overridden" {
+  command = apply
+
+  variables {
+    resource_types = {
+      compute_virtual_machines = "Microsoft.Compute/virtualMachines@2024-11-01"
+    }
+  }
+
+  assert {
+    condition     = azapi_resource.this_linux_virtual_machine[0].type == "Microsoft.Compute/virtualMachines@2024-11-01"
+    error_message = "An explicit VM API version must override the default."
   }
 }
 
@@ -324,9 +339,6 @@ run "fips1403_encryption_is_mapped_alongside_other_capabilities" {
   command = apply
 
   variables {
-    resource_types = {
-      compute_virtual_machines = "Microsoft.Compute/virtualMachines@2025-04-01"
-    }
     vm_additional_capabilities = {
       enable_fips1403_encryption = true
       hibernation_enabled        = true
@@ -348,9 +360,6 @@ run "fips1403_encryption_can_be_explicitly_disabled" {
   command = apply
 
   variables {
-    resource_types = {
-      compute_virtual_machines = "Microsoft.Compute/virtualMachines@2025-04-01"
-    }
     vm_additional_capabilities = {
       enable_fips1403_encryption = false
     }
