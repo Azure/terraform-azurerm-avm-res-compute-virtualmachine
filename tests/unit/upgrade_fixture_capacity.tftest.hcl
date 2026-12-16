@@ -19,7 +19,13 @@ mock_provider "azapi" {
   }
 }
 
-mock_provider "random" {}
+mock_provider "random" {
+  mock_resource "random_shuffle" {
+    defaults = {
+      result = ["Standard_D4s_v5"]
+    }
+  }
+}
 
 mock_provider "local" {}
 
@@ -33,8 +39,14 @@ run "selected_capacity_is_shared_without_zonal_constraints" {
   override_module {
     target = module.vm_sku
     outputs = {
-      sku = "Standard_D4s_v5"
+      sku      = "Standard_DC2as_v6"
+      sku_list = ["Standard_DC2as_v6", "Standard_EC2as_v6", "Standard_D4s_v5", "Standard_E4s_v5"]
     }
+  }
+
+  assert {
+    condition     = toset(random_shuffle.vm_sku.input) == toset(["Standard_D4s_v5", "Standard_E4s_v5"])
+    error_message = "Only ordinary D/E sizes should be eligible; confidential DC/EC sizes must not reach random selection."
   }
 
   assert {
@@ -48,6 +60,24 @@ run "selected_capacity_is_shared_without_zonal_constraints" {
   }
 }
 
+run "confidential_sizes_fail_before_deploying_the_environment" {
+  command = plan
+
+  module {
+    source = "./tests/integration/setup"
+  }
+
+  override_module {
+    target = module.vm_sku
+    outputs = {
+      sku      = "Standard_DC2as_v6"
+      sku_list = ["Standard_DC2as_v6", "Standard_EC2as_v6"]
+    }
+  }
+
+  expect_failures = [azapi_resource.resource_group]
+}
+
 run "no_eligible_size_fails_before_deploying_the_environment" {
   command = plan
 
@@ -58,7 +88,8 @@ run "no_eligible_size_fails_before_deploying_the_environment" {
   override_module {
     target = module.vm_sku
     outputs = {
-      sku = "no_valid_skus_found"
+      sku      = "no_valid_skus_found"
+      sku_list = ["no_valid_skus_found"]
     }
   }
 
