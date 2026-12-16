@@ -2218,12 +2218,20 @@ Description: Object describing virtual machine additional capabilities using the
 
 - `ultra_ssd_enabled` = (Optional) Should the capacity to enable Data Disks of the `UltraSSD_LRS` storage account type be supported on this Virtual Machine? Defaults to `false`.
 - `hibernation_enabled = (Optional) Whether to enable the hiberation capability or not.
+- `enable\_fips1403\_encryption` = (Optional) Whether to enable FIPS 140-3 encryption for Linux VM extension protected settings. Defaults to `null`, which omits the setting. This does not configure FIPS mode inside the guest OS. The guest OS, Azure Linux Guest Agent, and extensions must meet the [FIPS 140-3 prerequisites](https://learn.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux-fips).
+
+When setting `enable\_fips1403\_encryption`, override `resource\_types.compute\_virtual\_machines` to `Microsoft.Compute/virtualMachines@2025-04-01` as shown below. The default VM API version remains unchanged, and schema validation stays enabled.
 
 Example Inputs:
 
 ````hcl
+resource_types = {
+  compute_virtual_machines = "Microsoft.Compute/virtualMachines@2025-04-01"
+}
+
 vm_additional_capabilities = {
-  ultra_ssd_enabled = true
+  ultra_ssd_enabled          = true
+  enable_fips1403_encryption = true
 }
 ```
 
@@ -2231,8 +2239,9 @@ Type:
 
 ```hcl
 object({
-    ultra_ssd_enabled   = optional(bool, false)
-    hibernation_enabled = optional(bool, null)
+    ultra_ssd_enabled          = optional(bool, false)
+    hibernation_enabled        = optional(bool, null)
+    enable_fips1403_encryption = optional(bool, null)
   })
 ```
 

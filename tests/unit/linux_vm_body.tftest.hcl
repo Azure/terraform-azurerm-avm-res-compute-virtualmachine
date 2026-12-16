@@ -320,6 +320,63 @@ run "optional_profiles_are_absent_when_unconfigured" {
   }
 }
 
+run "fips1403_encryption_is_mapped_alongside_other_capabilities" {
+  command = apply
+
+  variables {
+    resource_types = {
+      compute_virtual_machines = "Microsoft.Compute/virtualMachines@2025-04-01"
+    }
+    vm_additional_capabilities = {
+      enable_fips1403_encryption = true
+      hibernation_enabled        = true
+      ultra_ssd_enabled          = true
+    }
+  }
+
+  assert {
+    condition     = azapi_resource.this_linux_virtual_machine[0].body.properties.additionalCapabilities.enableFips1403Encryption == true
+    error_message = "enable_fips1403_encryption must map to additionalCapabilities.enableFips1403Encryption."
+  }
+  assert {
+    condition     = local.linux_vm_body.properties.additionalCapabilities.hibernationEnabled && local.linux_vm_body.properties.additionalCapabilities.ultraSSDEnabled
+    error_message = "Enabling FIPS 140-3 encryption must preserve the other additional capabilities."
+  }
+}
+
+run "fips1403_encryption_can_be_explicitly_disabled" {
+  command = apply
+
+  variables {
+    resource_types = {
+      compute_virtual_machines = "Microsoft.Compute/virtualMachines@2025-04-01"
+    }
+    vm_additional_capabilities = {
+      enable_fips1403_encryption = false
+    }
+  }
+
+  assert {
+    condition     = azapi_resource.this_linux_virtual_machine[0].body.properties.additionalCapabilities.enableFips1403Encryption == false
+    error_message = "An explicit false must be sent to ARM rather than omitted."
+  }
+}
+
+run "fips1403_encryption_is_omitted_when_unconfigured" {
+  command = apply
+
+  variables {
+    vm_additional_capabilities = {
+      ultra_ssd_enabled = true
+    }
+  }
+
+  assert {
+    condition     = !can(local.linux_vm_body.properties.additionalCapabilities.enableFips1403Encryption)
+    error_message = "Existing additional capabilities must not opt in to FIPS 140-3 encryption unless requested."
+  }
+}
+
 run "identity_and_boot_diagnostics_are_mapped" {
   command = apply
 
