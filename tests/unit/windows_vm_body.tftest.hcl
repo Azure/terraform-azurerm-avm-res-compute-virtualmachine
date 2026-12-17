@@ -101,7 +101,7 @@ run "core_attributes_are_mapped_to_arm_names" {
     error_message = "zone must map to the ARM zones list."
   }
   assert {
-    condition     = azapi_resource.this_windows_virtual_machine[0].type == "Microsoft.Compute/virtualMachines@2024-11-01"
+    condition     = azapi_resource.this_windows_virtual_machine[0].type == "Microsoft.Compute/virtualMachines@2025-04-01"
     error_message = "The virtual machine must use the compute_virtual_machines resource type."
   }
   assert {

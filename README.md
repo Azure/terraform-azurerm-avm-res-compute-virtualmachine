@@ -1668,7 +1668,7 @@ Type:
 object({
     maintenance_configuration_assignments = optional(string, "Microsoft.Maintenance/configurationAssignments@2023-04-01")
     compute_disks                         = optional(string, "Microsoft.Compute/disks@2024-03-02")
-    compute_virtual_machines              = optional(string, "Microsoft.Compute/virtualMachines@2024-11-01")
+    compute_virtual_machines              = optional(string, "Microsoft.Compute/virtualMachines@2025-04-01")
     authorization_locks                   = optional(string, "Microsoft.Authorization/locks@2020-05-01")
     authorization_role_assignments        = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
     insights_diagnostic_settings          = optional(string, "Microsoft.Insights/diagnosticSettings@2021-05-01-preview")
@@ -2218,12 +2218,16 @@ Description: Object describing virtual machine additional capabilities using the
 
 - `ultra_ssd_enabled` = (Optional) Should the capacity to enable Data Disks of the `UltraSSD_LRS` storage account type be supported on this Virtual Machine? Defaults to `false`.
 - `hibernation_enabled = (Optional) Whether to enable the hiberation capability or not.
+- `enable\_fips1403\_encryption` = (Optional) Whether to enable FIPS 140-3 encryption for Linux VM extension protected settings. Defaults to `null`, which omits the setting. This does not configure FIPS mode inside the guest OS. The guest OS, Azure Linux Guest Agent, and extensions must meet the [FIPS 140-3 prerequisites](https://learn.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux-fips).
+
+The default VM API version, `Microsoft.Compute/virtualMachines@2025-04-01`, supports `enable\_fips1403\_encryption` without a `resource\_types` override. Schema validation stays enabled.
 
 Example Inputs:
 
 ````hcl
 vm_additional_capabilities = {
-  ultra_ssd_enabled = true
+  ultra_ssd_enabled          = true
+  enable_fips1403_encryption = true
 }
 ```
 
@@ -2231,8 +2235,9 @@ Type:
 
 ```hcl
 object({
-    ultra_ssd_enabled   = optional(bool, false)
-    hibernation_enabled = optional(bool, null)
+    ultra_ssd_enabled          = optional(bool, false)
+    hibernation_enabled        = optional(bool, null)
+    enable_fips1403_encryption = optional(bool, null)
   })
 ```
 

@@ -203,6 +203,7 @@ locals {
     } : {},
     var.vm_additional_capabilities == null ? {} : {
       additionalCapabilities = merge(
+        var.vm_additional_capabilities.enable_fips1403_encryption == null ? {} : { enableFips1403Encryption = var.vm_additional_capabilities.enable_fips1403_encryption },
         var.vm_additional_capabilities.hibernation_enabled == null ? {} : { hibernationEnabled = var.vm_additional_capabilities.hibernation_enabled },
         var.vm_additional_capabilities.ultra_ssd_enabled == null ? {} : { ultraSSDEnabled = var.vm_additional_capabilities.ultra_ssd_enabled },
       )

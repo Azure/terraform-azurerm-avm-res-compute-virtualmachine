@@ -20,6 +20,12 @@ module "vm_sku" {
   }
 }
 
+resource "random_shuffle" "vm_sku" {
+  # The legacy VMs use standard security and an availability set, not confidential computing.
+  input        = [for sku in module.vm_sku.sku_list : sku if can(regex("^Standard_[DE][0-9]", sku))]
+  result_count = 1
+}
+
 resource "random_string" "suffix" {
   length  = 6
   numeric = true
@@ -35,8 +41,8 @@ resource "azapi_resource" "resource_group" {
 
   lifecycle {
     precondition {
-      condition     = module.vm_sku.sku != "no_valid_skus_found"
-      error_message = "The upgrade test needs an available x64 Premium IO VM size with 2-4 vCPUs in the selected region."
+      condition     = length(random_shuffle.vm_sku.input) > 0
+      error_message = "The upgrade test needs an available standard-security x64 Premium IO D/E VM size with 2-4 vCPUs in the selected region."
     }
   }
 }
