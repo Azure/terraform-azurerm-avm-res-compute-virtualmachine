@@ -71,13 +71,6 @@ resource "azapi_data_plane_resource" "admin_password" {
   sensitive_body = {
     value = coalesce(local.admin_password_windows, local.admin_password_linux, "notset")
   }
-  # `value` is write-only, so the provider cannot see the secret change and would never send an
-  # update on its own. A hash stands in for it: it moves exactly when the credential moves, without
-  # the credential itself entering state. The azurerm provider held the value in state in plaintext,
-  # so this is strictly less exposure than before.
-  sensitive_body_version = {
-    value = sha256(coalesce(local.admin_password_windows, local.admin_password_linux, "notset"))
-  }
 
   dynamic "timeouts" {
     for_each = var.timeouts == null ? [] : [var.timeouts]
@@ -128,10 +121,6 @@ resource "azapi_data_plane_resource" "admin_ssh_key" {
   retry                  = var.retry
   sensitive_body = {
     value = local.admin_ssh_key_secret_value
-  }
-  # See the note on azapi_data_plane_resource.admin_password.
-  sensitive_body_version = {
-    value = sha256(local.admin_ssh_key_secret_value)
   }
 
   dynamic "timeouts" {
