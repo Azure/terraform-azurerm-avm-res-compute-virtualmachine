@@ -246,6 +246,23 @@ run "untagged_secrets_omit_the_tags_property" {
   }
 }
 
+run "the_password_is_sent_with_every_secret_update" {
+  command = apply
+
+  variables {
+    account_credentials = {
+      key_vault_configuration = {
+        resource_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test/providers/Microsoft.KeyVault/vaults/kv-test"
+      }
+    }
+  }
+
+  assert {
+    condition     = azapi_data_plane_resource.admin_password[0].sensitive_body_version == null
+    error_message = "The password secret must not set sensitive_body_version, or an update that only changes its tags is sent without a value."
+  }
+}
+
 run "the_ssh_key_secret_is_written_for_a_generated_linux_key" {
   command = apply
 
@@ -275,6 +292,10 @@ run "the_ssh_key_secret_is_written_for_a_generated_linux_key" {
   assert {
     condition     = azapi_data_plane_resource.admin_ssh_key[0].parent_id == "kv-test.vault.azure.net"
     error_message = "The ssh key secret must be parented to the vault's data plane host name."
+  }
+  assert {
+    condition     = azapi_data_plane_resource.admin_ssh_key[0].sensitive_body_version == null
+    error_message = "The ssh key secret must not set sensitive_body_version, or an update that only changes its tags is sent without a value."
   }
   # A Linux machine with password authentication disabled writes the ssh key, not a password.
   assert {
